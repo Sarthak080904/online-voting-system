@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Application</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="track.html">Track Application</a>
+        <a href="results.html">Ongoing Results</a>
+    </div>
+    <div class="container">
+        <h2>Track Application</h2>
+        <form id="trackForm">
+            <input type="email" id="email" placeholder="Email" required>
+            <button type="submit">Track</button>
+        </form>
+        <p class="success" id="success"></p>
+        <p class="error" id="error"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        document.getElementById('trackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            try {
+                const data = await apiCall('/track-application', 'POST', { email });
+                document.getElementById('success').textContent = `Status: ${data.status}`;
+                document.getElementById('error').textContent = '';
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+                document.getElementById('success').textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>

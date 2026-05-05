@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Elections</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="pending-voters.html">Pending Voters</a>
+        <a href="candidates.html">Manage Candidates</a>
+        <a href="candidate-applications.html">Candidate Applications</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Create Election</h2>
+        <form id="electionForm">
+            <input type="text" id="title" placeholder="Title" required>
+            <textarea id="description" placeholder="Description"></textarea>
+            <label for="start_date">Start Date and Time</label>
+            <input type="datetime-local" id="start_date" required placeholder="Start date and time" title="Start date and time">
+            <label for="end_date">End Date and Time</label>
+            <input type="datetime-local" id="end_date" required placeholder="End date and time" title="End date and time">
+            <button type="submit">Create</button>
+        </form>
+        <h2>Existing Elections</h2>
+        <table id="electionsTable">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p class="error" id="error"></p>
+        <p class="success" id="success"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadElections() {
+            try {
+                const token = requireAuth();
+                const elections = await apiCall('/admin/elections', 'GET', null, token);
+                const tbody = document.querySelector('#electionsTable tbody');
+                tbody.innerHTML = '';
+                elections.forEach(e => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${e.title}</td>
+                        <td>${e.status}</td>
+                        <td><button onclick="deleteElection(${e.id})">Delete</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        document.getElementById('electionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const start_date = document.getElementById('start_date').value;
+            const end_date = document.getElementById('end_date').value;
+            try {
+                const token = requireAuth();
+                await apiCall('/admin/elections', 'POST', { title, description, start_date, end_date }, token);
+                document.getElementById('success').textContent = 'Election created';
+                document.getElementById('error').textContent = '';
+                loadElections();
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+                document.getElementById('success').textContent = '';
+            }
+        });
+        async function deleteElection(id) {
+            if (confirm('Delete this election?')) {
+                try {
+                    const token = requireAuth();
+                    await apiCall(`/admin/elections/${id}`, 'DELETE', null, token);
+                    loadElections();
+                } catch (err) {
+                    document.getElementById('error').textContent = err.message;
+                }
+            }
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadElections();
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Voters</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="elections.html">Manage Elections</a>
+        <a href="candidates.html">Manage Candidates</a>
+        <a href="candidate-applications.html">Candidate Applications</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Pending Voters</h2>
+        <table id="votersTable">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p class="error" id="error"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadVoters() {
+            try {
+                const token = requireAuth();
+                const voters = await apiCall('/admin/pending-voters', 'GET', null, token);
+                const tbody = document.querySelector('#votersTable tbody');
+                tbody.innerHTML = '';
+                voters.forEach(voter => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${voter.username}</td>
+                        <td>${voter.email}</td>
+                        <td><button onclick="approveVoter(${voter.id})">Approve</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        async function approveVoter(id) {
+            if (confirm('Approve this voter?')) {
+                try {
+                    const token = requireAuth();
+                    await apiCall(`/admin/approve-voter/${id}`, 'PUT', null, token);
+                    loadVoters();
+                } catch (err) {
+                    document.getElementById('error').textContent = err.message;
+                }
+            }
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadVoters();
+    </script>
+</body>
+</html>

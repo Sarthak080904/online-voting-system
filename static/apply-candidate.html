@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply as Candidate</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="voter.html">Voter Dashboard</a>
+        <a href="election-list.html">Elections</a>
+        <a href="results.html">Results</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Apply as Candidate</h2>
+        <form id="candidateForm">
+            <label for="election_id">Election</label>
+            <select id="election_id" required>
+                <option value="">Select Election</option>
+            </select>
+            <input type="text" id="name" placeholder="Your Name" required>
+            <textarea id="bio" placeholder="Bio"></textarea>
+            <button type="submit">Apply</button>
+        </form>
+        <p class="error" id="error"></p>
+        <p class="success" id="success"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadElections() {
+            try {
+                const token = requireAuth();
+                const elections = await apiCall('/elections', 'GET', null, token);
+                const select = document.getElementById('election_id');
+                select.innerHTML = '<option value="">Select Election</option>';
+                elections.forEach(e => {
+                    const option = document.createElement('option');
+                    option.value = e.id;
+                    option.textContent = e.title;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        document.getElementById('candidateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const election_id = document.getElementById('election_id').value;
+            const name = document.getElementById('name').value;
+            const bio = document.getElementById('bio').value;
+            try {
+                const token = requireAuth();
+                await apiCall('/apply-candidate', 'POST', { election_id, name, bio }, token);
+                document.getElementById('success').textContent = 'Application submitted';
+                document.getElementById('error').textContent = '';
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+                document.getElementById('success').textContent = '';
+            }
+        });
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadElections();
+    </script>
+</body>
+</html>

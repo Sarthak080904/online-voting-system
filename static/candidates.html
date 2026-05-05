@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Candidates</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="pending-voters.html">Pending Voters</a>
+        <a href="elections.html">Manage Elections</a>
+        <a href="candidate-applications.html">Candidate Applications</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Add Candidate</h2>
+        <form id="candidateForm">
+            <label for="election_id">Election</label>
+            <select id="election_id" required>
+                <option value="">Select Election</option>
+            </select>
+            <input type="text" id="name" placeholder="Candidate Name" required>
+            <textarea id="bio" placeholder="Bio"></textarea>
+            <button type="submit">Add</button>
+        </form>
+        <h2>Existing Candidates</h2>
+        <table id="candidatesTable">
+            <thead>
+                <tr>
+                    <th>Election</th>
+                    <th>Name</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p class="error" id="error"></p>
+        <p class="success" id="success"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadElections() {
+            try {
+                const token = requireAuth();
+                const elections = await apiCall('/admin/elections', 'GET', null, token);
+                const select = document.getElementById('election_id');
+                select.innerHTML = '<option value="">Select Election</option>';
+                elections.forEach(e => {
+                    const option = document.createElement('option');
+                    option.value = e.id;
+                    option.textContent = e.title;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        async function loadCandidates() {
+            try {
+                const token = requireAuth();
+                const candidates = await apiCall('/admin/candidates', 'GET', null, token);
+                const tbody = document.querySelector('#candidatesTable tbody');
+                tbody.innerHTML = '';
+                candidates.forEach(c => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${c.election_title}</td>
+                        <td>${c.name}</td>
+                        <td><button onclick="deleteCandidate(${c.id})">Delete</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        document.getElementById('candidateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const election_id = document.getElementById('election_id').value;
+            const name = document.getElementById('name').value;
+            const bio = document.getElementById('bio').value;
+            try {
+                const token = requireAuth();
+                await apiCall('/admin/candidates', 'POST', { election_id, name, bio }, token);
+                document.getElementById('success').textContent = 'Candidate added';
+                document.getElementById('error').textContent = '';
+                loadCandidates();
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+                document.getElementById('success').textContent = '';
+            }
+        });
+        async function deleteCandidate(id) {
+            if (confirm('Delete this candidate?')) {
+                try {
+                    const token = requireAuth();
+                    await apiCall(`/admin/candidates/${id}`, 'DELETE', null, token);
+                    loadCandidates();
+                } catch (err) {
+                    document.getElementById('error').textContent = err.message;
+                }
+            }
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadElections();
+        loadCandidates();
+    </script>
+</body>
+</html>

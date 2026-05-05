@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elections</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="voter.html">Voter Dashboard</a>
+        <a href="apply-candidate.html">Apply as Candidate</a>
+        <a href="results.html">Results</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Ongoing Elections</h2>
+        <div id="elections"></div>
+        <p class="error" id="error"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadElections() {
+            try {
+                const token = requireAuth();
+                const elections = await apiCall('/elections', 'GET', null, token);
+                const div = document.getElementById('elections');
+                div.innerHTML = '';
+                elections.forEach(e => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${e.title}</h3>
+                        <p>${e.description || 'No description'}</p>
+                        <a href="election-detail.html?id=${e.id}">Vote Now</a>
+                    `;
+                    div.appendChild(card);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadElections();
+    </script>
+</body>
+</html>

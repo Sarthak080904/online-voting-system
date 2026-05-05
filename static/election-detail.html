@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="voter.html">Voter Dashboard</a>
+        <a href="election-list.html">Elections</a>
+        <a href="apply-candidate.html">Apply as Candidate</a>
+        <a href="results.html">Results</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2 id="electionTitle"></h2>
+        <form id="voteForm">
+            <div id="candidates"></div>
+            <button type="submit">Vote</button>
+        </form>
+        <p class="error" id="error"></p>
+        <p class="success" id="success"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadElection() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) {
+                document.getElementById('error').textContent = 'No election ID';
+                return;
+            }
+            try {
+                const token = requireAuth();
+                const election = await apiCall(`/elections/${id}`, 'GET', null, token);
+                document.getElementById('electionTitle').textContent = election.title;
+                const candidates = await apiCall(`/elections/${id}/candidates`, 'GET', null, token);
+                const div = document.getElementById('candidates');
+                div.innerHTML = '';
+                candidates.forEach(c => {
+                    const label = document.createElement('label');
+                    label.innerHTML = `
+                        <input type="radio" name="candidate" value="${c.id}" required>
+                        ${c.name} - ${c.bio || 'No bio'}
+                    `;
+                    div.appendChild(label);
+                    div.appendChild(document.createElement('br'));
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        document.getElementById('voteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const params = new URLSearchParams(window.location.search);
+            const election_id = params.get('id');
+            const candidate_id = document.querySelector('input[name="candidate"]:checked').value;
+            try {
+                const token = requireAuth();
+                await apiCall('/vote', 'POST', { election_id, candidate_id }, token);
+                document.getElementById('success').textContent = 'Vote cast successfully';
+                document.getElementById('error').textContent = '';
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+                document.getElementById('success').textContent = '';
+            }
+        });
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadElection();
+    </script>
+</body>
+</html>

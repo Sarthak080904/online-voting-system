@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="election-list.html">Elections</a>
+        <a href="apply-candidate.html">Apply as Candidate</a>
+        <a href="results.html">Results</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Voter Dashboard</h2>
+        <p>Welcome! Choose an action:</p>
+        <a href="election-list.html">View Elections</a> | 
+        <a href="apply-candidate.html">Apply as Candidate</a> | 
+        <a href="results.html">View Results</a>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        requireAuth();
+    </script>
+</body>
+</html>

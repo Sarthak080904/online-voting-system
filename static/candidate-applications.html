@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Candidate Applications</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="pending-voters.html">Pending Voters</a>
+        <a href="elections.html">Manage Elections</a>
+        <a href="candidates.html">Manage Candidates</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Candidate Applications</h2>
+        <table id="applicationsTable">
+            <thead>
+                <tr>
+                    <th>Election</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p class="error" id="error"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadApplications() {
+            try {
+                const token = requireAuth();
+                const apps = await apiCall('/admin/candidate-applications', 'GET', null, token);
+                const tbody = document.querySelector('#applicationsTable tbody');
+                tbody.innerHTML = '';
+                apps.forEach(app => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${app.election_title}</td>
+                        <td>${app.name}</td>
+                        <td>${app.status}</td>
+                        <td>
+                            ${app.status === 'pending' ? 
+                                `<button onclick="approveApplication(${app.id})">Approve</button>
+                                 <button onclick="rejectApplication(${app.id})">Reject</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        async function approveApplication(id) {
+            if (confirm('Approve this application?')) {
+                try {
+                    const token = requireAuth();
+                    await apiCall(`/admin/candidate-applications/${id}/approve`, 'PUT', null, token);
+                    loadApplications();
+                } catch (err) {
+                    document.getElementById('error').textContent = err.message;
+                }
+            }
+        }
+        async function rejectApplication(id) {
+            if (confirm('Reject this application?')) {
+                try {
+                    const token = requireAuth();
+                    await apiCall(`/admin/candidate-applications/${id}/reject`, 'PUT', null, token);
+                    loadApplications();
+                } catch (err) {
+                    document.getElementById('error').textContent = err.message;
+                }
+            }
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        loadApplications();
+    </script>
+</body>
+</html>

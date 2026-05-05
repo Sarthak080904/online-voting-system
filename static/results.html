@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="track.html">Track Application</a>
+        <a href="results.html">Ongoing Results</a>
+    </div>
+    <div class="container">
+        <h2>Election Results</h2>
+        <label for="election_id">Choose Election:</label>
+        <select id="election_id">
+            <option value="">Select Election</option>
+        </select>
+        <div id="results"></div>
+        <p class="error" id="error"></p>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function loadElections() {
+            try {
+                const elections = await apiCall('/elections', 'GET');
+                const select = document.getElementById('election_id');
+                select.innerHTML = '<option value="">Select Election</option>';
+                elections.forEach(e => {
+                    const option = document.createElement('option');
+                    option.value = e.id;
+                    option.textContent = e.title;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        }
+        document.getElementById('election_id').addEventListener('change', async () => {
+            const id = document.getElementById('election_id').value;
+            if (!id) return;
+            try {
+                const results = await apiCall(`/elections/${id}/results`, 'GET');
+                const div = document.getElementById('results');
+                div.innerHTML = '<h3>Results</h3>';
+                results.candidates.forEach(c => {
+                    const p = document.createElement('p');
+                    p.textContent = `${c.name}: ${c.votes} votes (${c.percentage}%)`;
+                    div.appendChild(p);
+                });
+            } catch (err) {
+                document.getElementById('error').textContent = err.message;
+            }
+        });
+        loadElections();
+    </script>
+</body>
+</html>

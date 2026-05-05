@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="pending-voters.html">Pending Voters</a>
+        <a href="elections.html">Manage Elections</a>
+        <a href="candidates.html">Manage Candidates</a>
+        <a href="candidate-applications.html">Candidate Applications</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+    <div class="container">
+        <h2>Admin Dashboard</h2>
+        <p>Manage the voting system:</p>
+        <a href="pending-voters.html">Approve Voters</a> | 
+        <a href="elections.html">Manage Elections</a> | 
+        <a href="candidates.html">Manage Candidates</a> | 
+        <a href="candidate-applications.html">Candidate Applications</a>
+    </div>
+    <script src="common.js"></script>
+    <script>
+        async function checkAdmin() {
+            const role = await getUserRole();
+            if (role !== 'admin') {
+                window.location.href = 'login.html';
+            }
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+        checkAdmin();
+    </script>
+</body>
+</html>
