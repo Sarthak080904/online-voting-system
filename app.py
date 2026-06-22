@@ -32,12 +32,20 @@ DB_PASSWORD = os.getenv('DB_PASSWORD', 'postgres')
 DB_HOST = os.getenv('DB_HOST', 'localhost')
 DB_PORT = os.getenv('DB_PORT', '5432')
 DATABASE_URL = os.getenv(
-    'DB_URL',
-    f'postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}'
+    'DATABASE_URL',
+    os.getenv(
+        'DB_URL',
+        f'postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}'
+    )
 )
 
 # Initialize database and create if not exists
 def create_database():
+    # Skip on managed providers (Neon, Supabase, Render, etc.) where the
+    # target database already exists and CREATE DATABASE isn't permitted.
+    if os.getenv('DATABASE_URL') or os.getenv('DB_URL'):
+        logging.info("Using managed DATABASE_URL - skipping CREATE DATABASE step")
+        return
     try:
         conn = psycopg2.connect(
             dbname='postgres',
