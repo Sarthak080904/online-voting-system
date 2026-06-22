@@ -154,15 +154,20 @@ def init_db():
                     conn.commit()
                     logging.info('Admin user inserted')
                 else:
-                    # Verify admin password hash
-                    if not check_password_hash(admin.password, 'admin123'):
+                    # Verify admin password hash (defensive: a malformed or
+                    # legacy hash format should not crash startup)
+                    try:
+                        valid = check_password_hash(admin.password, 'admin123')
+                    except Exception as hash_err:
+                        logging.warning(f'Could not verify admin password hash ({hash_err}), resetting...')
+                        valid = False
+                    if not valid:
                         logging.warning('Admin password hash invalid, updating...')
                         conn.execute(text("""
                             UPDATE users SET password = :password WHERE username = 'admin'
                         """), {'password': generate_password_hash('admin123', method='scrypt')})
                         conn.commit()
                         logging.info('Admin password hash updated')
-                logging.info('Tables already exist')
     except Exception as e:
         logging.error(f'Failed to initialize database: {e}')
         raise
