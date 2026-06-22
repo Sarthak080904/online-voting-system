@@ -594,6 +594,7 @@ def me():
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
     app.run(
+        host='0.0.0.0',
         debug=os.getenv('FLASK_DEBUG', 'false').lower() == 'true',
         port=int(os.getenv('PORT', '5000'))
     )
